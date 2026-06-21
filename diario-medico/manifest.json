@@ -1,0 +1,16 @@
+{
+  "name": "Diario de Síntomas - Familias Primerizas",
+  "short_name": "Diario Síntomas",
+  "description": "Anota síntomas con hora exacta y expórtalos en PDF para el pediatra.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBF3E7",
+  "theme_color": "#F4D9B8",
+  "orientation": "portrait-primary",
+  "lang": "es",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

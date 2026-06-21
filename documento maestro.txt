@@ -1,0 +1,94 @@
+# Familias Primerizas — Brief del proyecto
+
+Este documento resume todo lo construido hasta ahora para que sirva de contexto de trabajo (por ejemplo, en VS Code). El proyecto es una colección de apps PWA gratuitas para familias primerizas, alojadas en un único repositorio de GitHub Pages, anunciadas desde una landing page con tarjetas.
+
+## Qué queda por hacer
+
+- [x] Construir `index.html` de la landing page (raíz del repo), con las 4 tarjetas y sus enlaces a cada subcarpeta.
+- [x] Añadir las imágenes que Olgi seleccione para la landing (pendiente de su elección).
+- [x] Añadir un campo de contacto (email) en la landing para incidencias de funcionamiento.
+- [x] Cuando el snippet de Umami esté listo, añadirlo al `<head>` de las 4 apps (y de la landing).
+- [ ] Subir todo a un único repo de GitHub y activar GitHub Pages.
+
+## Decisiones ya tomadas (no reabrir sin motivo)
+
+- **Sin servidor / sin login**: todo el dato vive en `localStorage` del navegador de cada visitante. No hay cuenta de usuario ni sincronización entre dispositivos.
+- **Analítica**: se usará **Umami** (autoalojado en EasyPanel), no Google Analytics ni Firebase. Pendiente de desplegar y pasar el snippet.
+- **Sin notificaciones push** ni backend (se descartó la app "Turnos Justos" por requerir servidor).
+- **Texto de los botones**: usar "Instalar" o "Abrir app", nunca "Descargar" (es una PWA, no un archivo).
+
+## Identidad visual (debe mantenerse igual en todo, incluida la landing)
+
+**Paleta de colores (variables CSS usadas en todas las apps):**
+```css
+--cream: #FBF3E7;       /* fondo general */
+--card: #FFFDF9;        /* fondo de tarjetas */
+--peach: #F4D9B8;       /* badges, botones secundarios */
+--peach-soft: #FAEAD3;  /* acentos suaves */
+--terracotta: #C97B5C;  /* color principal de acento, botones primarios */
+--espresso: #3D2B22;    /* texto de títulos, fondo de banner de instalación */
+--brown-soft: #8B6B52;  /* texto secundario */
+--coral: #D97757;       /* acentos, estados activos */
+--coral-soft: #F6DCCD;  /* fondos de aviso suave */
+--sage: #93A87E;        /* acento secundario, poco usado */
+--sage-soft: #E4EADD;
+--line: #EFE1CC;        /* bordes y separadores */
+--shadow: 0 12px 30px -16px rgba(61,43,34,0.25);
+```
+
+**Tipografía:** Quicksand (600/700, para títulos y botones) + Nunito Sans (400/600/700, para texto), vía Google Fonts:
+```html
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+```
+
+**Tagline de marca (footer de todas las apps):** "Pequeñas ayudas para grandes comienzos"
+
+**Tono:** cálido, cercano, frases cortas, segunda persona ("tú"), avisos de "esto es orientativo" cuando aplica a salud.
+
+## Estructura del repositorio (recomendada)
+
+```
+familias-primerizas/
+├── index.html              ← landing page (POR CONSTRUIR)
+├── maleta-hospital/
+│   ├── index.html
+│   ├── manifest.json
+│   ├── sw.js
+│   ├── icon-192.png
+│   ├── icon-512.png
+│   └── apple-touch-icon.png
+├── registro-tomas-panales/
+│   └── (mismos archivos)
+├── gastos-bebe/
+│   └── (mismos archivos)
+└── diario-medico/
+    └── (mismos archivos)
+```
+
+Cada subcarpeta es autocontenida: tiene su propio `manifest.json` (con `start_url: "./index.html"` y `scope: "./"`) y su propio `sw.js`, así que cada app se instala de forma independiente sin pisarse entre ellas.
+
+## Las 4 apps incluidas
+
+### 1. Maleta del Hospital — `/maleta-hospital/`
+**Descripción para la tarjeta:** Checklist organizada por mamá, bebé y acompañante para preparar la maleta sin agobios. Marca lo que ya tienes, añade lo que falte, y guárdalo todo a tu ritmo.
+Checklist por categorías con casillas, progreso visual (maleta que se "llena"), y campo para añadir ítems propios.
+
+### 2. Tomas y Pañales — `/registro-tomas-panales/`
+**Descripción para la tarjeta:** Un toque para registrar cada toma y cada cambio de pañal. Sabrás al momento cuánto hace de la última toma y cuántas lleváis hoy, sin apuntar nada a mano.
+Registro con cronómetro para lactancia, cantidad en ml para biberón, contador de pañales, navegación por día.
+
+### 3. Calculadora de Gastos — `/gastos-bebe/`
+**Descripción para la tarjeta:** Estima el gasto del primer año de tu bebé. Marca lo que necesitas, ajusta los precios a tu caso, y mira cómo se actualiza el total al instante.
+Lista de gastos típicos (inicial y mensual) con precios editables y casillas de inclusión; total calculado en vivo.
+
+### 4. Diario de Síntomas — `/diario-medico/`
+**Descripción para la tarjeta:** Anota fiebre, tos, vómitos y demás con la hora exacta. Antes de ir al pediatra, expórtalo en un PDF limpio, listo para enseñar en la consulta.
+Registro de síntomas (con temperatura si es fiebre), agrupado por día, exportación a PDF vía jsPDF (cargado desde cdnjs).
+
+## Especificación de la landing page (pendiente de construir)
+
+- Hero similar al ya diseñado por Olgi (badge "❤️ Primeros cuidados", título, párrafo introductorio).
+- 4 tarjetas, una por app, con: icono de la app, título, descripción (textos arriba), botón "Abrir app" que enlace a `./<carpeta>/index.html` (o a `./<carpeta>/` directamente).
+- Campo o enlace de contacto (email) para incidencias — pendiente de que Olgi facilite la dirección.
+- Mismo sistema de diseño que las apps (paleta, tipografía, tagline en el footer).
+- Cuando el snippet de Umami esté listo, incluirlo aquí también para medir visitas a la landing.

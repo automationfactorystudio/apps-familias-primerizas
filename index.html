@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Familias Primerizas — Apps gratuitas para los primeros meses</title>
+  <meta name="description" content="Colección de apps gratuitas para familias primerizas: maleta del hospital, registro de tomas y pañales, gastos del bebé y diario de síntomas.">
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FBF3E7;
+      --card: #FFFDF9;
+      --peach: #F4D9B8;
+      --peach-soft: #FAEAD3;
+      --terracotta: #C97B5C;
+      --espresso: #3D2B22;
+      --brown-soft: #8B6B52;
+      --coral: #D97757;
+      --coral-soft: #F6DCCD;
+      --sage: #93A87E;
+      --sage-soft: #E4EADD;
+      --line: #EFE1CC;
+      --shadow: 0 12px 30px -16px rgba(61,43,34,0.25);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Nunito Sans', sans-serif;
+      color: var(--espresso);
+      line-height: 1.6;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 56px 24px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      text-align: center;
+    }
+
+    .hero-text { max-width: 580px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: clamp(2rem, 5vw, 3rem);
+      color: var(--espresso);
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--brown-soft);
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .hero-image {
+      width: 100%;
+      max-width: 700px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* ── APPS GRID ── */
+    .apps-section {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .section-label {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--brown-soft);
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -16px rgba(61,43,34,0.3);
+    }
+
+    .card h2 {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: var(--espresso);
+      line-height: 1.25;
+    }
+
+    .card-image {
+      width: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--peach-soft);
+    }
+
+    .card-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .card p {
+      font-size: 0.95rem;
+      color: var(--brown-soft);
+      line-height: 1.55;
+      flex: 1;
+    }
+
+    .btn-open {
+      display: inline-block;
+      background: var(--terracotta);
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 28px;
+      border-radius: 999px;
+      text-decoration: none;
+      transition: background 0.2s ease, transform 0.15s ease;
+      margin-top: 4px;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-open:hover {
+      background: var(--coral);
+      transform: scale(1.03);
+    }
+
+    /* ── CONTACT ── */
+    .contact-strip {
+      background: var(--peach-soft);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      padding: 28px 24px;
+      text-align: center;
+    }
+
+    .contact-strip p {
+      font-size: 0.95rem;
+      color: var(--brown-soft);
+    }
+
+    .contact-strip a {
+      color: var(--terracotta);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .contact-strip a:hover { text-decoration: underline; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 24px;
+      text-align: center;
+    }
+
+    footer p {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--brown-soft);
+      letter-spacing: 0.02em;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding: 40px 20px 36px;
+      }
+    }
+  </style>
+  <script defer src="https://analytics.metodo7d.es/script.js" data-website-id="7c8f6189-8e48-40ff-85ab-76f7fda367c3"></script>
+</head>
+<body>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-text">
+      <div class="badge">❤️ Primeros cuidados</div>
+      <h1>Todo lo que necesitas en los primeros meses</h1>
+      <p>Apps gratuitas, sin registro y sin anuncios. Creadas para que puedas centrarte en lo que importa: tu bebé.</p>
+    </div>
+    <div class="hero-image">
+      <img src="assets/Hero%20landing.png" alt="Familias Primerizas — apps para los primeros meses">
+    </div>
+  </section>
+
+  <!-- TARJETAS -->
+  <section class="apps-section">
+    <p class="section-label">Elige tu app</p>
+    <div class="cards-grid">
+
+      <!-- Maleta del Hospital -->
+      <div class="card">
+        <h2>Maleta del Hospital</h2>
+        <div class="card-image">
+          <img src="assets/maleta%20hospital.jpeg" alt="App Maleta del Hospital">
+        </div>
+        <p>Checklist organizada por mamá, bebé y acompañante para preparar la maleta sin agobios. Marca lo que ya tienes, añade lo que falte, y guárdalo todo a tu ritmo.</p>
+        <a class="btn-open" href="./maleta-hospital/index.html">Abrir app</a>
+      </div>
+
+      <!-- Tomas y Pañales -->
+      <div class="card">
+        <h2>Tomas y Pañales</h2>
+        <div class="card-image">
+          <img src="assets/registro%20tomas%20panales.jpeg" alt="App Tomas y Pañales">
+        </div>
+        <p>Un toque para registrar cada toma y cada cambio de pañal. Sabrás al momento cuánto hace de la última toma y cuántas lleváis hoy, sin apuntar nada a mano.</p>
+        <a class="btn-open" href="./registro-tomas-panales/index.html">Abrir app</a>
+      </div>
+
+      <!-- Calculadora de Gastos -->
+      <div class="card">
+        <h2>Calculadora de Gastos</h2>
+        <div class="card-image">
+          <img src="assets/gastos%20bebe.jpeg" alt="App Calculadora de Gastos del Bebé">
+        </div>
+        <p>Estima el gasto del primer año de tu bebé. Marca lo que necesitas, ajusta los precios a tu caso, y mira cómo se actualiza el total al instante.</p>
+        <a class="btn-open" href="./gastos-bebe/index.html">Abrir app</a>
+      </div>
+
+      <!-- Diario de Síntomas -->
+      <div class="card">
+        <h2>Diario de Síntomas</h2>
+        <div class="card-image">
+          <img src="assets/diario%20medico.jpeg" alt="App Diario de Síntomas">
+        </div>
+        <p>Anota fiebre, tos, vómitos y demás con la hora exacta. Antes de ir al pediatra, expórtalo en un PDF limpio, listo para enseñar en la consulta.</p>
+        <a class="btn-open" href="./diario-medico/index.html">Abrir app</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- CONTACTO -->
+  <div class="contact-strip">
+    <p>¿Algo no funciona bien? Escríbenos a <a href="mailto:tinafactory.ia@gmail.com">tinafactory.ia@gmail.com</a></p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Pequeñas ayudas para grandes comienzos</p>
+  </footer>
+
+</body>
+</html>

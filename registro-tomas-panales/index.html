@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tomas y pañales · Familias Primerizas</title>
+<meta name="description" content="Registro rápido de tomas (pecho y biberón) y pañales, con resumen del día. Sin cuentas, sin conexión.">
+<meta name="theme-color" content="#F4D9B8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream: #FBF3E7;
+    --card: #FFFDF9;
+    --peach: #F4D9B8;
+    --peach-soft: #FAEAD3;
+    --terracotta: #C97B5C;
+    --espresso: #3D2B22;
+    --brown-soft: #8B6B52;
+    --coral: #D97757;
+    --coral-soft: #F6DCCD;
+    --sage: #93A87E;
+    --sage-soft: #E4EADD;
+    --line: #EFE1CC;
+    --shadow: 0 12px 30px -16px rgba(61,43,34,0.25);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(700px 420px at 85% -8%, rgba(250,234,211,0.95) 0%, rgba(250,234,211,0) 60%),
+      radial-gradient(600px 380px at -10% 110%, rgba(228,234,221,0.95) 0%, rgba(228,234,221,0) 55%),
+      var(--cream);
+    min-height:100vh;
+    font-family:'Nunito Sans', sans-serif;
+    color: var(--espresso);
+    -webkit-font-smoothing: antialiased;
+    padding: 28px 16px 64px;
+  }
+
+  .wrap{ max-width: 480px; margin: 0 auto; }
+
+  #installBanner{
+    display:none; position:relative; margin-bottom:16px;
+    background: var(--espresso); color: var(--cream);
+    border-radius: 16px; padding: 12px 14px;
+    align-items:center; gap:10px; box-shadow: var(--shadow);
+  }
+  #installBanner.show{display:flex;}
+  #installBanner p{margin:0;font-size:13.5px;line-height:1.35;flex:1;}
+  #installBanner button{border:none;border-radius:10px;padding:8px 12px;font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+  #installBtn{background:var(--peach);color:var(--espresso);}
+  #dismissBtn{background:transparent;color:var(--cream);opacity:.65;padding:8px 6px;}
+
+  header{margin-bottom:20px;}
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    background: var(--peach); color: var(--espresso);
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:12.5px;
+    padding:7px 14px; border-radius:999px; margin-bottom:14px;
+  }
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size: 28px; line-height:1.15; margin: 0 0 8px; letter-spacing:-0.01em; }
+  header p.lead{ font-size:14px; color: var(--brown-soft); line-height:1.5; margin:0; max-width:42ch; }
+
+  /* ---------- Summary card ---------- */
+  .summary-card{
+    background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+    padding:18px; margin: 18px 0 18px;
+    display:grid; grid-template-columns:1fr 1fr; gap:14px 10px;
+  }
+  .summary-item{ text-align:left; }
+  .summary-item .sval{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:18px; margin:0 0 2px; }
+  .summary-item .slabel{ font-size:11.5px; color:var(--brown-soft); margin:0; }
+  .summary-item.full{ grid-column: 1 / -1; border-top:1px solid var(--line); padding-top:14px; }
+
+  /* ---------- Quick actions ---------- */
+  .actions{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px; }
+  .action-btn{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:16px 8px 12px; text-align:center; cursor:pointer;
+    box-shadow:var(--shadow);
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:12.5px; color:var(--espresso);
+  }
+  .action-btn .ico{ font-size:24px; display:block; margin-bottom:6px; }
+  .action-btn.pecho .ico{ filter:none; }
+  .action-btn:active{ transform: scale(0.97); }
+
+  /* ---------- Panel (modal-ish inline) ---------- */
+  .panel{
+    background:var(--card); border-radius:20px; box-shadow:var(--shadow);
+    padding:18px; margin-bottom:20px; display:none;
+  }
+  .panel.show{display:block;}
+  .panel h3{ font-family:'Quicksand',sans-serif; font-size:15px; margin:0 0 14px; }
+  .panel-row{ display:flex; gap:10px; margin-bottom:12px; }
+  .pill-btn{
+    flex:1; border:2px solid var(--line); background:var(--cream);
+    border-radius:14px; padding:12px 8px; text-align:center; cursor:pointer;
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:13.5px; color:var(--espresso);
+  }
+  .pill-btn.selected{ border-color:var(--terracotta); background:var(--peach-soft); }
+  .timer-display{
+    text-align:center; font-family:'Quicksand',sans-serif; font-weight:700;
+    font-size:34px; color:var(--terracotta); margin:14px 0 16px;
+  }
+  .panel-buttons{ display:flex; gap:10px; }
+  .panel-buttons button{
+    flex:1; border:none; border-radius:12px; padding:12px; cursor:pointer;
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px;
+  }
+  .btn-primary{ background:var(--terracotta); color:var(--cream); }
+  .btn-secondary{ background:var(--peach-soft); color:var(--espresso); }
+  .panel input[type=number]{
+    width:100%; border:1px solid var(--line); border-radius:12px;
+    padding:14px; font-family:'Quicksand',sans-serif; font-weight:700; font-size:22px;
+    text-align:center; color:var(--espresso); background:var(--cream); margin-bottom:14px;
+  }
+  .panel .ml-hint{ text-align:center; font-size:12px; color:var(--brown-soft); margin:-8px 0 14px; }
+
+  /* ---------- Day nav ---------- */
+  .day-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .day-nav button{
+    background:var(--card); border:1px solid var(--line); border-radius:10px;
+    width:34px; height:34px; cursor:pointer; font-size:15px; color:var(--espresso);
+  }
+  .day-nav .day-label{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:14px; }
+
+  /* ---------- Log list ---------- */
+  .log-section{ background:var(--card); border-radius:20px; box-shadow:var(--shadow); padding:6px 18px 12px; margin-bottom:18px; }
+  .log-empty{ text-align:center; color:var(--brown-soft); font-size:13px; padding:24px 8px; }
+  .log-item{
+    display:flex; align-items:center; gap:12px;
+    padding:12px 0; border-top:1px solid var(--line);
+  }
+  .log-section .log-item:first-of-type{ border-top:none; }
+  .log-ico{
+    width:36px; height:36px; border-radius:11px; flex:none;
+    display:flex; align-items:center; justify-content:center; font-size:17px;
+  }
+  .log-ico.pecho{ background:var(--peach-soft); }
+  .log-ico.biberon{ background:var(--coral-soft); }
+  .log-ico.panal{ background:var(--sage-soft); }
+  .log-text{ flex:1; }
+  .log-text .lt-main{ font-size:14px; font-weight:600; margin:0 0 1px; }
+  .log-text .lt-sub{ font-size:12px; color:var(--brown-soft); margin:0; }
+  .log-time{ font-size:12.5px; color:var(--brown-soft); flex:none; }
+  .log-del{ background:none; border:none; color:var(--brown-soft); opacity:0; font-size:15px; cursor:pointer; padding:4px; flex:none; }
+  .log-item:hover .log-del{ opacity:.5; }
+  .log-del:hover{ opacity:1 !important; color:var(--coral); }
+
+  footer{ text-align:center; padding-top:10px; border-top:1px solid var(--line); }
+  footer .tagline{ font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; color:var(--terracotta); margin:0 0 6px; }
+  footer .disclaimer{ font-size:11.5px; color:var(--brown-soft); line-height:1.5; margin:0; opacity:.85; }
+
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important;} }
+</style>
+<script defer src="https://analytics.metodo7d.es/script.js" data-website-id="7c8f6189-8e48-40ff-85ab-76f7fda367c3"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="installBanner">
+    <p>Instala esta app para registrar tomas y pañales también sin conexión.</p>
+    <button id="installBtn">Instalar</button>
+    <button id="dismissBtn" aria-label="Cerrar">✕</button>
+  </div>
+
+  <header>
+    <span class="badge">🍼 Cuidados diarios</span>
+    <h1>Tomas y pañales</h1>
+    <p class="lead">Un toque para registrar cada toma o cada cambio de pañal. Sin cuentas, sin nube — todo se queda en tu móvil.</p>
+  </header>
+
+  <div class="summary-card" id="summaryCard"></div>
+
+  <div class="actions">
+    <div class="action-btn pecho" id="btnPecho"><span class="ico">🤱</span>Pecho</div>
+    <div class="action-btn biberon" id="btnBiberon"><span class="ico">🍼</span>Biberón</div>
+    <div class="action-btn panal" id="btnPanal"><span class="ico">🧷</span>Pañal</div>
+  </div>
+
+  <div class="panel" id="panelPecho">
+    <h3>¿Qué lado?</h3>
+    <div class="panel-row">
+      <div class="pill-btn" id="sideLeft">Izquierdo</div>
+      <div class="pill-btn" id="sideRight">Derecho</div>
+    </div>
+    <div class="timer-display" id="timerDisplay" style="display:none;">00:00</div>
+    <div class="panel-buttons" id="pechoButtons">
+      <button class="btn-secondary" id="cancelPecho">Cancelar</button>
+      <button class="btn-primary" id="startPecho" disabled>Iniciar cronómetro</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panelBiberon">
+    <h3>Cantidad (ml)</h3>
+    <input type="number" id="mlInput" inputmode="numeric" placeholder="120" min="0" step="10">
+    <p class="ml-hint">Toca para escribir, o ajusta con los botones</p>
+    <div class="panel-row">
+      <div class="pill-btn" data-ml="-10">−10</div>
+      <div class="pill-btn" data-ml="10">+10</div>
+      <div class="pill-btn" data-ml="30">+30</div>
+    </div>
+    <div class="panel-buttons">
+      <button class="btn-secondary" id="cancelBiberon">Cancelar</button>
+      <button class="btn-primary" id="confirmBiberon">Registrar</button>
+    </div>
+  </div>
+
+  <div class="panel" id="panelPanal">
+    <h3>Tipo de pañal</h3>
+    <div class="panel-row">
+      <div class="pill-btn" data-panal="mojado">💧 Mojado</div>
+      <div class="pill-btn" data-panal="sucio">🟤 Sucio</div>
+      <div class="pill-btn" data-panal="mixto">🔄 Mixto</div>
+    </div>
+    <div class="panel-buttons">
+      <button class="btn-secondary" id="cancelPanal">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="day-nav">
+    <button id="prevDay" aria-label="Día anterior">‹</button>
+    <span class="day-label" id="dayLabel">Hoy</span>
+    <button id="nextDay" aria-label="Día siguiente">›</button>
+  </div>
+
+  <div class="log-section" id="logSection"></div>
+
+  <footer>
+    <p class="tagline">Pequeñas ayudas para grandes comienzos</p>
+    <p class="disclaimer">Registro orientativo para llevar el control del día a día. No sustituye el criterio de tu pediatra ante cualquier duda sobre la alimentación de tu bebé.</p>
+  </footer>
+
+</div>
+
+<script>
+const STORAGE_KEY = "fp-tomas-panales-v1";
+let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); // { "YYYY-MM-DD": [ {id,type,...,ts} ] }
+let dayOffset = 0; // 0 = today, -1 = yesterday, etc.
+let lastMl = 120;
+
+function pad(n){ return n.toString().padStart(2,"0"); }
+function dateKey(offset){
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+}
+function timeLabel(ts){
+  const d = new Date(ts);
+  return pad(d.getHours()) + ":" + pad(d.getMinutes());
+}
+function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+function getDayEntries(offset){
+  const key = dateKey(offset);
+  return data[key] || [];
+}
+function addEntry(entry){
+  const key = dateKey(0);
+  if (!data[key]) data[key] = [];
+  entry.id = Date.now() + "-" + Math.random().toString(36).slice(2,7);
+  entry.ts = Date.now();
+  data[key].unshift(entry);
+  saveData();
+  dayOffset = 0;
+  renderAll();
+}
+function deleteEntry(offset, id){
+  const key = dateKey(offset);
+  data[key] = (data[key] || []).filter(e => e.id !== id);
+  saveData();
+  renderAll();
+}
+
+/* ---------- Summary ---------- */
+function findLastFeed(){
+  // search today and previous days for the most recent pecho/biberon entry
+  for (let off = 0; off >= -6; off--) {
+    const entries = getDayEntries(off).filter(e => e.type === "pecho" || e.type === "biberon");
+    if (entries.length) {
+      return entries.reduce((a,b) => a.ts > b.ts ? a : b);
+    }
+  }
+  return null;
+}
+function renderSummary(){
+  const todays = getDayEntries(0);
+  const feeds = todays.filter(e => e.type === "pecho" || e.type === "biberon").length;
+  const wet = todays.filter(e => e.type === "panal" && (e.kind === "mojado" || e.kind === "mixto")).length;
+  const dirty = todays.filter(e => e.type === "panal" && (e.kind === "sucio" || e.kind === "mixto")).length;
+
+  const last = findLastFeed();
+  let lastLabel = "—";
+  if (last) {
+    const diffMin = Math.round((Date.now() - last.ts) / 60000);
+    const h = Math.floor(diffMin/60), m = diffMin % 60;
+    lastLabel = (h > 0 ? h + "h " : "") + m + "min";
+  }
+
+  document.getElementById("summaryCard").innerHTML = `
+    <div class="summary-item"><p class="sval">${lastLabel}</p><p class="slabel">Desde la última toma</p></div>
+    <div class="summary-item"><p class="sval">${feeds}</p><p class="slabel">Tomas hoy</p></div>
+    <div class="summary-item full">
+      <div style="display:flex; gap:18px;">
+        <div><p class="sval" style="margin-bottom:0;">${wet} 💧</p><p class="slabel">Mojados</p></div>
+        <div><p class="sval" style="margin-bottom:0;">${dirty} 🟤</p><p class="slabel">Sucios</p></div>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------- Log list ---------- */
+function entryDescription(e){
+  if (e.type === "pecho") {
+    const side = e.side === "left" ? "Izquierdo" : "Derecho";
+    const dur = e.duration ? Math.round(e.duration/60) + " min" : "registrado";
+    return { ico:"🤱", main:"Pecho · " + side, sub: dur, cls:"pecho" };
+  }
+  if (e.type === "biberon") {
+    return { ico:"🍼", main:"Biberón", sub: (e.ml || 0) + " ml", cls:"biberon" };
+  }
+  if (e.type === "panal") {
+    const labels = { mojado:"Mojado 💧", sucio:"Sucio 🟤", mixto:"Mixto 🔄" };
+    return { ico:"🧷", main:"Pañal", sub: labels[e.kind] || "", cls:"panal" };
+  }
+  return { ico:"•", main:"", sub:"", cls:"" };
+}
+
+function renderLog(){
+  const entries = getDayEntries(dayOffset);
+  const section = document.getElementById("logSection");
+  if (!entries.length) {
+    section.innerHTML = '<div class="log-empty">Todavía no hay nada registrado este día.</div>';
+    return;
+  }
+  section.innerHTML = entries.map(e => {
+    const d = entryDescription(e);
+    return `
+      <div class="log-item">
+        <div class="log-ico ${d.cls}">${d.ico}</div>
+        <div class="log-text">
+          <p class="lt-main">${d.main}</p>
+          <p class="lt-sub">${d.sub}</p>
+        </div>
+        <span class="log-time">${timeLabel(e.ts)}</span>
+        <button class="log-del" data-id="${e.id}" aria-label="Eliminar">✕</button>
+      </div>
+    `;
+  }).join("");
+  section.querySelectorAll(".log-del").forEach(btn => {
+    btn.onclick = () => deleteEntry(dayOffset, btn.dataset.id);
+  });
+}
+
+function renderDayLabel(){
+  const label = document.getElementById("dayLabel");
+  if (dayOffset === 0) label.textContent = "Hoy";
+  else if (dayOffset === -1) label.textContent = "Ayer";
+  else {
+    const d = new Date(); d.setDate(d.getDate() + dayOffset);
+    label.textContent = d.toLocaleDateString("es-ES", { day:"numeric", month:"short" });
+  }
+  document.getElementById("nextDay").disabled = dayOffset >= 0;
+}
+
+function renderAll(){
+  renderSummary();
+  renderLog();
+  renderDayLabel();
+}
+
+document.getElementById("prevDay").onclick = () => { dayOffset--; renderAll(); };
+document.getElementById("nextDay").onclick = () => { if (dayOffset < 0) { dayOffset++; renderAll(); } };
+
+/* ---------- Panels ---------- */
+const panels = {
+  pecho: document.getElementById("panelPecho"),
+  biberon: document.getElementById("panelBiberon"),
+  panal: document.getElementById("panelPanal")
+};
+function closeAllPanels(){
+  Object.values(panels).forEach(p => p.classList.remove("show"));
+}
+function openPanel(name){
+  closeAllPanels();
+  panels[name].classList.add("show");
+}
+
+document.getElementById("btnPecho").onclick = () => { resetPechoPanel(); openPanel("pecho"); };
+document.getElementById("btnBiberon").onclick = () => {
+  document.getElementById("mlInput").value = lastMl;
+  openPanel("biberon");
+};
+document.getElementById("btnPanal").onclick = () => openPanel("panal");
+document.getElementById("cancelPecho").onclick = closeAllPanels;
+document.getElementById("cancelBiberon").onclick = closeAllPanels;
+document.getElementById("cancelPanal").onclick = closeAllPanels;
+
+/* Pecho timer logic */
+let selectedSide = null;
+let timerInterval = null;
+let timerStart = null;
+
+function resetPechoPanel(){
+  selectedSide = null;
+  clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById("sideLeft").classList.remove("selected");
+  document.getElementById("sideRight").classList.remove("selected");
+  document.getElementById("timerDisplay").style.display = "none";
+  document.getElementById("timerDisplay").textContent = "00:00";
+  document.getElementById("startPecho").disabled = true;
+  document.getElementById("startPecho").textContent = "Iniciar cronómetro";
+  document.getElementById("startPecho").onclick = startTimerHandler;
+}
+
+document.getElementById("sideLeft").onclick = () => selectSide("left");
+document.getElementById("sideRight").onclick = () => selectSide("right");
+function selectSide(side){
+  selectedSide = side;
+  document.getElementById("sideLeft").classList.toggle("selected", side === "left");
+  document.getElementById("sideRight").classList.toggle("selected", side === "right");
+  document.getElementById("startPecho").disabled = false;
+}
+
+function startTimerHandler(){
+  if (!selectedSide) return;
+  timerStart = Date.now();
+  document.getElementById("timerDisplay").style.display = "block";
+  const btn = document.getElementById("startPecho");
+  btn.textContent = "Parar y guardar";
+  btn.onclick = stopTimerHandler;
+  timerInterval = setInterval(() => {
+    const secs = Math.floor((Date.now() - timerStart)/1000);
+    document.getElementById("timerDisplay").textContent = pad(Math.floor(secs/60)) + ":" + pad(secs%60);
+  }, 1000);
+}
+function stopTimerHandler(){
+  const duration = Math.floor((Date.now() - timerStart)/1000);
+  clearInterval(timerInterval);
+  addEntry({ type:"pecho", side:selectedSide, duration });
+  closeAllPanels();
+}
+
+/* Biberón logic */
+document.querySelectorAll('[data-ml]').forEach(btn => {
+  btn.onclick = () => {
+    const delta = parseInt(btn.dataset.ml, 10);
+    const input = document.getElementById("mlInput");
+    let v = parseInt(input.value || "0", 10) + delta;
+    if (v < 0) v = 0;
+    input.value = v;
+  };
+});
+document.getElementById("confirmBiberon").onclick = () => {
+  const ml = parseInt(document.getElementById("mlInput").value || "0", 10);
+  lastMl = ml || lastMl;
+  addEntry({ type:"biberon", ml });
+  closeAllPanels();
+};
+
+/* Pañal logic */
+document.querySelectorAll('[data-panal]').forEach(btn => {
+  btn.onclick = () => {
+    addEntry({ type:"panal", kind: btn.dataset.panal });
+    closeAllPanels();
+  };
+});
+
+renderAll();
+
+/* ---------- PWA install prompt ---------- */
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem("fp-install-dismissed-tomas")) {
+    document.getElementById("installBanner").classList.add("show");
+  }
+});
+document.getElementById("installBtn").onclick = async () => {
+  document.getElementById("installBanner").classList.remove("show");
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+};
+document.getElementById("dismissBtn").onclick = () => {
+  document.getElementById("installBanner").classList.remove("show");
+  localStorage.setItem("fp-install-dismissed-tomas", "1");
+};
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>

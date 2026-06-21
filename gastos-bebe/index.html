@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Calculadora de gastos · Familias Primerizas</title>
+<meta name="description" content="Estima el gasto inicial y mensual del primer año de tu bebé, ajustando precios y marcando lo que necesitas.">
+<meta name="theme-color" content="#F4D9B8">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream: #FBF3E7; --card: #FFFDF9; --peach: #F4D9B8; --peach-soft: #FAEAD3;
+    --terracotta: #C97B5C; --espresso: #3D2B22; --brown-soft: #8B6B52;
+    --coral: #D97757; --coral-soft: #F6DCCD; --sage: #93A87E; --sage-soft: #E4EADD;
+    --line: #EFE1CC; --shadow: 0 12px 30px -16px rgba(61,43,34,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(700px 420px at 85% -8%, rgba(250,234,211,0.95) 0%, rgba(250,234,211,0) 60%),
+      radial-gradient(600px 380px at -10% 110%, rgba(228,234,221,0.95) 0%, rgba(228,234,221,0) 55%),
+      var(--cream);
+    min-height:100vh; font-family:'Nunito Sans', sans-serif; color: var(--espresso);
+    -webkit-font-smoothing: antialiased; padding: 28px 16px 64px;
+  }
+  .wrap{ max-width: 480px; margin: 0 auto; }
+
+  #installBanner{ display:none; position:relative; margin-bottom:16px; background: var(--espresso); color: var(--cream); border-radius: 16px; padding: 12px 14px; align-items:center; gap:10px; box-shadow: var(--shadow); }
+  #installBanner.show{display:flex;}
+  #installBanner p{margin:0;font-size:13.5px;line-height:1.35;flex:1;}
+  #installBanner button{border:none;border-radius:10px;padding:8px 12px;font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+  #installBtn{background:var(--peach);color:var(--espresso);}
+  #dismissBtn{background:transparent;color:var(--cream);opacity:.65;padding:8px 6px;}
+
+  header{margin-bottom:18px;}
+  .badge{ display:inline-flex; align-items:center; gap:6px; background: var(--peach); color: var(--espresso); font-family:'Quicksand',sans-serif; font-weight:700; font-size:12.5px; padding:7px 14px; border-radius:999px; margin-bottom:14px; }
+  h1{ font-family:'Quicksand',sans-serif; font-weight:700; font-size: 27px; line-height:1.15; margin: 0 0 8px; letter-spacing:-0.01em; }
+  header p.lead{ font-size:14px; color: var(--brown-soft); line-height:1.5; margin:0; max-width:42ch; }
+
+  .summary-card{
+    background:var(--card); border-radius:22px; box-shadow:var(--shadow);
+    padding:18px; margin: 18px 0 18px;
+  }
+  .summary-row{ display:flex; justify-content:space-between; align-items:center; padding:8px 0; }
+  .summary-row + .summary-row{ border-top:1px solid var(--line); }
+  .summary-row .sr-label{ font-size:13px; color:var(--brown-soft); }
+  .summary-row .sr-value{ font-family:'Quicksand',sans-serif; font-weight:700; font-size:17px; }
+  .summary-row.total .sr-label{ font-weight:700; color:var(--espresso); font-family:'Quicksand',sans-serif; font-size:13.5px; }
+  .summary-row.total .sr-value{ font-size:21px; color:var(--terracotta); }
+
+  .category{ background:var(--card); border-radius:20px; padding:16px 18px 6px; margin-bottom:14px; box-shadow:var(--shadow); }
+  .category h2{ font-family:'Quicksand',sans-serif; font-size:14.5px; font-weight:700; margin:0 0 2px; }
+  .category .cat-sub{ font-size:11.5px; color:var(--brown-soft); margin:0 0 6px; }
+
+  .item-row{ display:flex; align-items:center; gap:10px; padding:11px 0; border-top:1px solid var(--line); }
+  .category .item-row:first-of-type{ border-top:none; }
+  .item-check{
+    flex:none; width:21px; height:21px; border-radius:7px; border:2px solid var(--terracotta);
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .item-check svg{ width:12px; height:12px; opacity:0; }
+  .item-row.included .item-check{ background:var(--terracotta); }
+  .item-row.included .item-check svg{ opacity:1; }
+  .item-name{ flex:1; font-size:13.5px; }
+  .item-row:not(.included) .item-name{ color:var(--brown-soft); opacity:.6; }
+  .item-price{ flex:none; display:flex; align-items:center; gap:3px; }
+  .item-price input{
+    width:62px; border:1px solid var(--line); border-radius:9px; padding:6px 7px;
+    font-family:'Quicksand',sans-serif; font-weight:700; font-size:13px; text-align:right;
+    color:var(--espresso); background:var(--cream);
+  }
+  .item-row:not(.included) .item-price input{ opacity:.45; }
+  .item-price .eur{ font-size:12px; color:var(--brown-soft); }
+
+  .persistent-disclaimer{
+    background:var(--peach-soft); border-radius:16px; padding:13px 15px;
+    font-size:12px; color:var(--espresso); line-height:1.5; margin: 4px 0 18px;
+  }
+
+  footer{ text-align:center; padding-top:10px; border-top:1px solid var(--line); }
+  footer .tagline{ font-family:'Quicksand',sans-serif; font-weight:600; font-size:13px; color:var(--terracotta); margin:0 0 6px; }
+  footer .disclaimer{ font-size:11.5px; color:var(--brown-soft); line-height:1.5; margin:0; opacity:.85; }
+</style>
+<script defer src="https://analytics.metodo7d.es/script.js" data-website-id="7c8f6189-8e48-40ff-85ab-76f7fda367c3"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="installBanner">
+    <p>Instala esta app para ajustar tu presupuesto cuando quieras, sin conexión.</p>
+    <button id="installBtn">Instalar</button>
+    <button id="dismissBtn" aria-label="Cerrar">✕</button>
+  </div>
+
+  <header>
+    <span class="badge">💶 Planificando</span>
+    <h1>Calculadora de gastos</h1>
+    <p class="lead">Marca lo que necesitas y ajusta los precios a tu situación. Calculamos el estimado del primer año.</p>
+  </header>
+
+  <div class="summary-card" id="summaryCard"></div>
+
+  <div id="categories"></div>
+
+  <div class="persistent-disclaimer">
+    Los precios de partida son orientativos y pueden variar según marca, segunda mano, zona o promociones. Ajústalos libremente a tu caso — todo se guarda solo en tu móvil.
+  </div>
+
+  <footer>
+    <p class="tagline">Pequeñas ayudas para grandes comienzos</p>
+    <p class="disclaimer">Herramienta de planificación orientativa, no es asesoramiento financiero.</p>
+  </footer>
+
+</div>
+
+<script>
+const STORAGE_KEY = "fp-gastos-bebe-v1";
+
+const DEFAULT_ITEMS = [
+  { id:"cuna", cat:"Para empezar (gasto único)", name:"Cuna", price:150, type:"once", included:true },
+  { id:"colchon", cat:"Para empezar (gasto único)", name:"Colchón para la cuna", price:60, type:"once", included:true },
+  { id:"carrito", cat:"Para empezar (gasto único)", name:"Carrito / silla de paseo", price:250, type:"once", included:true },
+  { id:"sillacoche", cat:"Para empezar (gasto único)", name:"Silla de coche (grupo 0)", price:120, type:"once", included:true },
+  { id:"cambiador", cat:"Para empezar (gasto único)", name:"Cambiador", price:50, type:"once", included:true },
+  { id:"banera", cat:"Para empezar (gasto único)", name:"Bañera de bebé", price:25, type:"once", included:true },
+  { id:"ropainicial", cat:"Para empezar (gasto único)", name:"Pack de ropa inicial (0-3 meses)", price:80, type:"once", included:true },
+  { id:"biberones", cat:"Para empezar (gasto único)", name:"Chupetes y biberones iniciales", price:20, type:"once", included:true },
+  { id:"vigilabebes", cat:"Para empezar (gasto único)", name:"Vigilabebés / monitor", price:40, type:"once", included:false },
+  { id:"mochila", cat:"Para empezar (gasto único)", name:"Mochila portabebés", price:50, type:"once", included:false },
+  { id:"decoracion", cat:"Para empezar (gasto único)", name:"Decoración de la habitación", price:100, type:"once", included:false },
+
+  { id:"panales", cat:"Cada mes", name:"Pañales", price:45, type:"monthly", included:true },
+  { id:"toallitas", cat:"Cada mes", name:"Toallitas húmedas", price:12, type:"monthly", included:true },
+  { id:"formula", cat:"Cada mes", name:"Leche de fórmula (si no es lactancia)", price:70, type:"monthly", included:false },
+  { id:"ropames", cat:"Cada mes", name:"Ropa (crece rápido los primeros meses)", price:25, type:"monthly", included:true },
+  { id:"lavanderia", cat:"Cada mes", name:"Lavandería / cuidado extra", price:10, type:"monthly", included:false },
+
+  { id:"seguro", cat:"Salud y cuidados", name:"Seguro médico privado (si aplica)", price:40, type:"monthly", included:false },
+  { id:"farmacia", cat:"Salud y cuidados", name:"Farmacia y pediatría extra", price:15, type:"monthly", included:true },
+
+  { id:"canguro", cat:"Otros", name:"Canguro / guardería", price:300, type:"monthly", included:false }
+];
+
+let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || DEFAULT_ITEMS.map(x => ({...x}));
+
+function saveItems(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+
+function fmtEur(n){
+  return n.toLocaleString("es-ES", { maximumFractionDigits: 0 }) + " €";
+}
+
+function renderSummary(){
+  const once = items.filter(i => i.included && i.type === "once").reduce((a,i) => a + (Number(i.price)||0), 0);
+  const monthly = items.filter(i => i.included && i.type === "monthly").reduce((a,i) => a + (Number(i.price)||0), 0);
+  const firstYear = once + monthly * 12;
+
+  document.getElementById("summaryCard").innerHTML = `
+    <div class="summary-row"><span class="sr-label">Gasto inicial (una vez)</span><span class="sr-value">${fmtEur(once)}</span></div>
+    <div class="summary-row"><span class="sr-label">Gasto mensual estimado</span><span class="sr-value">${fmtEur(monthly)}</span></div>
+    <div class="summary-row total"><span class="sr-label">Estimado primer año</span><span class="sr-value">${fmtEur(firstYear)}</span></div>
+  `;
+}
+
+function categories(){
+  const seen = [];
+  items.forEach(i => { if (!seen.includes(i.cat)) seen.push(i.cat); });
+  return seen;
+}
+
+function renderCategories(){
+  const wrap = document.getElementById("categories");
+  wrap.innerHTML = "";
+  categories().forEach(cat => {
+    const catItems = items.filter(i => i.cat === cat);
+    const isMonthly = catItems[0] && catItems[0].type === "monthly";
+
+    const section = document.createElement("div");
+    section.className = "category";
+    section.innerHTML = `<h2>${cat}</h2><p class="cat-sub">${isMonthly ? "Importe al mes" : "Importe una sola vez"}</p>`;
+
+    catItems.forEach(item => {
+      const row = document.createElement("div");
+      row.className = "item-row" + (item.included ? " included" : "");
+      row.innerHTML = `
+        <div class="item-check" data-id="${item.id}">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <span class="item-name">${item.name}</span>
+        <div class="item-price"><input type="number" min="0" step="1" value="${item.price}" data-price-id="${item.id}"><span class="eur">€</span></div>
+      `;
+      section.appendChild(row);
+    });
+    wrap.appendChild(section);
+  });
+
+  wrap.querySelectorAll(".item-check").forEach(el => {
+    el.onclick = () => {
+      const id = el.dataset.id;
+      const item = items.find(i => i.id === id);
+      item.included = !item.included;
+      saveItems();
+      renderAll();
+    };
+  });
+  wrap.querySelectorAll("[data-price-id]").forEach(el => {
+    el.oninput = () => {
+      const id = el.dataset.priceId;
+      const item = items.find(i => i.id === id);
+      item.price = parseFloat(el.value) || 0;
+      saveItems();
+      renderSummary();
+    };
+  });
+}
+
+function renderAll(){
+  renderSummary();
+  renderCategories();
+}
+
+renderAll();
+
+/* ---------- PWA install prompt ---------- */
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  if (!localStorage.getItem("fp-install-dismissed-gastos")) {
+    document.getElementById("installBanner").classList.add("show");
+  }
+});
+document.getElementById("installBtn").onclick = async () => {
+  document.getElementById("installBanner").classList.remove("show");
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  }
+};
+document.getElementById("dismissBtn").onclick = () => {
+  document.getElementById("installBanner").classList.remove("show");
+  localStorage.setItem("fp-install-dismissed-gastos", "1");
+};
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
